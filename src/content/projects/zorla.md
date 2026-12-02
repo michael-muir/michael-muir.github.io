@@ -19,4 +19,4 @@ Zorla is a 340 year old female alien from a distant ice moon orbiting a blue sta
 
 ## Credits
 
-Created in ComfyUI using workflow templates from Studio5090 by Alan Rosenfeld.
+Created in ComfyUI using workflow templates from [Studio5090](https://github.com/Studio5090) by Alan Rosenfeld.

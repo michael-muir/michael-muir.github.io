@@ -23,4 +23,4 @@ Her voice is soft, clear, and deliberate. She speaks with a gentle confidence th
 
 ## Credits
 
-Created in ComfyUI using workflow templates from Studio5090 by Alan Rosenfeld.
+Created in ComfyUI using workflow templates from [Studio5090](https://github.com/Studio5090) by Alan Rosenfeld.

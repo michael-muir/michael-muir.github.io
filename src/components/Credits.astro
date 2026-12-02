@@ -1,0 +1,39 @@
+---
+import credits from '../credits.json';
+import { SITE } from '../site';
+// Duplicate the list so the strip can scroll in a seamless loop
+const loop = [...credits, ...credits];
+---
+<section class="credits" aria-labelledby="credits-title">
+  <div class="wrap credits-head">
+    <h2 id="credits-title" class="section-title">Filmography</h2>
+    <a class="credits-imdb" href={SITE.links.imdb} target="_blank" rel="noopener">Full credits on IMDb &rarr;</a>
+  </div>
+  <div class="strip">
+    <ul class="track">
+      {loop.map((c, i) => (
+        <li aria-hidden={i >= credits.length ? 'true' : undefined}>
+          <img src={c.poster} alt={`${c.title} (${c.year})`} title={`${c.title} (${c.year})`} width="200" height="300" loading="lazy" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .credits { padding: clamp(5rem, 12vh, 9rem) 0 0; margin-bottom: -1.5rem; }
+  .credits-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .credits-head .section-title { margin-bottom: 1.25rem; }
+  .credits-imdb { font-size: .8rem; color: var(--muted); }
+  .credits-imdb:hover { color: var(--fg); }
+  .strip { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .track { display: flex; gap: 12px; list-style: none; width: max-content; animation: scroll 90s linear infinite; }
+  .strip:hover .track { animation-play-state: paused; }
+  .track img { width: 100px; height: 150px; object-fit: cover; transition: transform .3s ease; }
+  .track img:hover { transform: translateY(-4px); }
+  @keyframes scroll { to { transform: translateX(calc(-50% - 6px)); } }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; }
+    .strip { overflow-x: auto; }
+  }
+</style>

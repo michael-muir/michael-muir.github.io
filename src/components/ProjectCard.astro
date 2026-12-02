@@ -1,0 +1,55 @@
+---
+interface Item { type: 'image' | 'video'; src: string; poster?: string; label?: string; }
+interface Props {
+  slug: string; title: string; category: string; thumbnail: string;
+  previewClip?: string; externalUrl?: string; summary?: string; gallery?: Item[];
+}
+import { SITE } from '../site';
+const { slug, title, category, thumbnail, previewClip, externalUrl, summary, gallery } = Astro.props;
+const href = externalUrl ?? `/work/${slug}`;
+const isSet = !!gallery?.length;
+const nImg = gallery?.filter((g) => g.type === 'image').length ?? 0;
+const nVid = gallery?.filter((g) => g.type === 'video').length ?? 0;
+const count = [nImg && `${nImg} image${nImg > 1 ? 's' : ''}`, nVid && `${nVid} video${nVid > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
+---
+{isSet ? (
+  <div class="card set-card fade-in" data-category={category} data-set>
+    <a class="set-cover" href={href} aria-haspopup="true">
+      <div class="media">
+        <img src={thumbnail} alt={title} loading="lazy" />
+        <span class="set-badge">{count}</span>
+      </div>
+      <div class="meta"><h3>{title}</h3><span class="cat">{category}</span></div>
+    </a>
+    <div class="set-panel" data-gallery={JSON.stringify(gallery)} data-title={title} aria-label={`${title}: ${count}`}>
+      <div class="set-panel-head">
+        <div>
+          <h3>{title}</h3>
+          {summary && <p>{summary}</p>}
+        </div>
+        <a class="set-open" href={href}>Open project &rarr;</a>
+      </div>
+      <ul class="set-items">
+        {gallery!.map((g, i) => (
+          <li>
+            <button type="button" class="set-item" data-index={i} aria-label={`View ${g.label ?? g.type}`}>
+              {g.type === 'video'
+                ? <video src={g.src} poster={g.poster} muted loop playsinline preload="none"></video>
+                : <img src={g.src} alt={g.label ?? title} loading="lazy" />}
+              {g.type === 'video' && <span class="play" aria-hidden="true">&#9654;</span>}
+              {g.label && <span class="item-label">{g.label}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+) : (
+  <a class="card fade-in" href={href} data-category={category} data-tip={SITE.hoverTips ? summary : undefined} {...(externalUrl ? { target: '_blank', rel: 'noopener' } : {})}>
+    <div class="media">
+      <img src={thumbnail} alt={title} loading="lazy" />
+      {previewClip && <video src={previewClip} muted loop playsinline preload="none"></video>}
+    </div>
+    <div class="meta"><h3>{title}{externalUrl && <span aria-hidden="true"> &nearr;</span>}</h3><span class="cat">{category}</span></div>
+  </a>
+)}

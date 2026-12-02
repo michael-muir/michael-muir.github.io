@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import YouTube from '../components/YouTube.astro';
+import Vimeo from '../components/Vimeo.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Credits from '../components/Credits.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../site';
+import { sortProjects, CATEGORY_ORDER } from '../sortProjects';
+
+const projects = sortProjects(await getCollection('projects'));
+// Only show filter buttons for categories that have projects
+const categories = ['All', ...CATEGORY_ORDER.filter((c) => projects.some((p) => p.data.category === c))];
+const [head, ...rest] = SITE.headline.split('+');
+---
+<Base>
+  <header class="hero wrap">
+    <p class="name fade-in">{SITE.name}</p>
+    <h1 class="fade-in">{head}{SITE.headline.includes('+') && <span class="plus">+</span>}{rest.join('+')}</h1>
+    <p class="tagline fade-in">{SITE.tagline}</p>
+    <p class="skills fade-in">{SITE.skills.map((s) => <span>{s}</span>)}</p>
+  </header>
+
+  <section class="wrap" id="reels">
+    <div class="reels">
+      {SITE.reels.map((r) => (
+        <div class="reel fade-in" data-tip={SITE.hoverTips ? r.tip : undefined}>
+          <h2 class="section-title">{r.title}</h2>
+          {'vimeoId' in r && r.vimeoId
+            ? <Vimeo id={r.vimeoId} title={`${SITE.name}: ${r.title}`} />
+            : <YouTube id={r.youtubeId!} title={`${SITE.name}: ${r.title}`} />}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap" id="work">
+    <h2 class="section-title">Selected Work</h2>
+    <div class="filters" role="tablist">
+      {categories.map((c, i) => <button class={i === 0 ? 'active' : ''} data-filter={c}>{c}</button>)}
+    </div>
+    <div class="grid">
+      {projects.map((p) => (
+        <ProjectCard slug={p.id} title={p.data.title} category={p.data.category} thumbnail={p.data.thumbnail} previewClip={p.data.previewClip} externalUrl={p.data.externalUrl} summary={p.data.summary} gallery={p.data.gallery} />
+      ))}
+    </div>
+  </section>
+
+  <Credits />
+
+  <script>
+    // Category filter
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filters button');
+    const cards = document.querySelectorAll<HTMLElement>('.card');
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      buttons.forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      const f = b.dataset.filter;
+      cards.forEach((c) => c.classList.toggle('hidden', f !== 'All' && c.dataset.category !== f));
+    }));
+    // Hover previews
+    cards.forEach((c) => {
+      const v = c.querySelector('video');
+      if (!v) return;
+      c.addEventListener('mouseenter', () => { v.play().catch(() => {}); });
+      c.addEventListener('mouseleave', () => { v.pause(); v.currentTime = 0; });
+    });
+
+    // Set cards: expand on hover (mouse), tap (touch) or focus (keyboard)
+    const sets = document.querySelectorAll<HTMLElement>('[data-set]');
+    const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    function place(card: HTMLElement) {
+      const panel = card.querySelector<HTMLElement>('.set-panel')!;
+      const r = card.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const w = Math.min(Math.max(r.width * 1.9, 560), 860, vw - 32);
+      let left = (r.width - w) / 2;
+      left = Math.max(16 - r.left, Math.min(left, vw - 16 - w - r.left));
+      panel.style.width = w + 'px';
+      panel.style.left = left + 'px';
+    }
+    function openSet(card: HTMLElement) {
+      sets.forEach((c) => c !== card && closeSet(c));
+      if (card.classList.contains('open')) return;
+      place(card);
+      card.classList.add('open');
+      card.querySelectorAll<HTMLVideoElement>('.set-item video').forEach((v) => v.play().catch(() => {}));
+    }
+    function closeSet(card: HTMLElement) {
+      if (!card.classList.contains('open')) return;
+      card.classList.remove('open');
+      card.querySelectorAll<HTMLVideoElement>('.set-item video').forEach((v) => v.pause());
+    }
+    sets.forEach((card) => {
+      let t: number | undefined;
+      if (canHover) {
+        card.addEventListener('mouseenter', () => { clearTimeout(t); t = window.setTimeout(() => openSet(card), 150); });
+        card.addEventListener('mouseleave', () => { clearTimeout(t); t = window.setTimeout(() => closeSet(card), 220); });
+      } else {
+        // On touch screens the first tap opens the set instead of following the link
+        card.querySelector('.set-cover')!.addEventListener('click', (e) => {
+          if (!card.classList.contains('open')) { e.preventDefault(); openSet(card); }
+        });
+      }
+      card.addEventListener('focusin', () => openSet(card));
+      card.addEventListener('focusout', (e) => { if (!card.contains(e.relatedTarget as Node)) closeSet(card); });
+    });
+    document.addEventListener('click', (e) => {
+      if (document.querySelector('dialog.lightbox[open]')) return;
+      sets.forEach((c) => { if (!c.contains(e.target as Node)) closeSet(c); });
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sets.forEach(closeSet); });
+    window.addEventListener('resize', () => sets.forEach((c) => c.classList.contains('open') && place(c)));
+  </script>
+</Base>

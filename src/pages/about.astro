@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+<Base title="About">
+  <section class="wrap">
+    <header class="project-head">
+      <p class="section-title">About</p>
+      <h1>{SITE.name} <span class="plus">+</span></h1>
+      <p>{SITE.tagline}</p>
+    </header>
+    <div class="about-grid">
+    <img class="portrait fade-in" src="/media/portrait.jpg" alt={`Portrait of ${SITE.name}`} width="900" height="1117" />
+    <div class="prose">
+      <p>
+        Hi, I’m Michael Muir—a creative technologist with a passion for solving complex problems at the
+        intersection of storytelling, real-time graphics, and emerging technology. With experience across
+        film, VFX, animation, gaming, simulation, and AI, I build systems and experiences that bridge
+        creative vision and technical execution.
+      </p>
+      <p>Based in Los Angeles, I thrive at the crossroads of technology and art.</p>
+      <h2>Skills</h2>
+      <ul>{SITE.skills.map((s) => <li>{s}</li>)}</ul>
+      <h2>Software</h2>
+      <p>Nuke · Houdini · Maya · Katana · RenderMan · Arnold · Unreal Engine · DaVinci Resolve · Python · C · C++ · Lua · ComfyUI · Claude · Codex · OpenAI · Grok · Ollama · OpenCode</p>
+    </div>
+    </div>
+    <p style="margin-top:2rem"><a class="btn" href="/resume.pdf" download="Resume Michael Muir - Creative Technologist.pdf">Download resume (PDF)</a></p>
+  </section>
+</Base>

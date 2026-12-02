@@ -1,0 +1,37 @@
+---
+// Small popup description shown when the mouse rests on any element with data-tip.
+// Turn off with SITE.hoverTips in src/site.ts.
+---
+<div class="hover-tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+  const tip = document.querySelector<HTMLElement>('.hover-tip')!;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let timer: number | undefined;
+  let current: HTMLElement | null = null;
+
+  function show(el: HTMLElement) {
+    current = el;
+    tip.textContent = el.dataset.tip ?? '';
+    tip.classList.add('visible');
+    const r = el.getBoundingClientRect();
+    const t = tip.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    let left = Math.max(12, Math.min(r.left + 12, vw - t.width - 12));
+    // above the element if there's room, otherwise just inside its top edge
+    let top = r.top - t.height - 10;
+    if (top < 72) top = r.top + 12;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function hide() { current = null; tip.classList.remove('visible'); }
+
+  if (canHover) {
+    document.querySelectorAll<HTMLElement>('[data-tip]').forEach((el) => {
+      if (!el.dataset.tip) return;
+      el.addEventListener('mouseenter', () => { clearTimeout(timer); timer = window.setTimeout(() => show(el), 350); });
+      el.addEventListener('mouseleave', () => { clearTimeout(timer); hide(); });
+    });
+    window.addEventListener('scroll', () => { if (current) hide(); }, { passive: true });
+  }
+</script>

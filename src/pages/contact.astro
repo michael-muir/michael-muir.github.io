@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, LINK_LABELS } from '../site';
+import SocialIcon from '../components/SocialIcon.astro';
+// Spam protection: never put the plain address in the HTML
+const encoded = Buffer.from(SITE.email.split('').reverse().join('')).toString('base64');
+---
+<Base title="Contact">
+  <section class="wrap">
+    <header class="project-head">
+      <p class="section-title">Contact</p>
+      <h1><span class="accent-bar">Let's m</span>ake something.</h1>
+      <p class="open-to">Open to creative technology, real-time and AI roles, as well as VFX supervision, pipeline development, look development, lighting and compositing.</p>
+    </header>
+    <p>
+      <a class="btn" id="email-link" data-e={encoded} href="#contact">Show email address</a>
+      <noscript><span class="btn">{SITE.email.replace('@', ' [at] ').replace(/\./g, ' [dot] ')}</span></noscript>
+    </p>
+    <script>
+      // The address is stored reversed and base64-encoded so spam bots scraping the HTML can't read it.
+      const a = document.getElementById('email-link') as HTMLAnchorElement | null;
+      if (a?.dataset.e) {
+        const email = atob(a.dataset.e).split('').reverse().join('');
+        a.href = 'mailto:' + email;
+        a.textContent = email;
+      }
+    </script>
+    <ul class="social" style="display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:1.75rem; list-style:none; padding:0; margin:2.5rem 0 0;">
+      {Object.entries(SITE.links).map(([k, v]) => (
+        <li style="display:inline-flex; margin:0; padding:0;"><a style="display:inline-flex;" href={v} target="_blank" rel="noopener" aria-label={LINK_LABELS[k] ?? k} title={LINK_LABELS[k] ?? k}><SocialIcon name={k} /></a></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+

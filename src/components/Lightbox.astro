@@ -1,0 +1,67 @@
+---
+// One shared full-screen viewer. Any button with data-index inside an element with
+// data-gallery (JSON list of {type, src, poster, label}) opens it.
+---
+<dialog class="lightbox" aria-label="Media viewer">
+  <button class="lb-close" type="button" aria-label="Close">&times;</button>
+  <button class="lb-nav lb-prev" type="button" aria-label="Previous">&lsaquo;</button>
+  <figure class="lb-stage"></figure>
+  <button class="lb-nav lb-next" type="button" aria-label="Next">&rsaquo;</button>
+  <p class="lb-caption"></p>
+</dialog>
+
+<script>
+  type Item = { type: 'image' | 'video'; src: string; poster?: string; label?: string };
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const stage = dlg.querySelector<HTMLElement>('.lb-stage')!;
+  const caption = dlg.querySelector<HTMLElement>('.lb-caption')!;
+  let items: Item[] = [];
+  let idx = 0;
+  let title = '';
+
+  function render() {
+    const it = items[idx];
+    stage.innerHTML = '';
+    if (it.type === 'video') {
+      const v = document.createElement('video');
+      v.src = it.src; if (it.poster) v.poster = it.poster;
+      v.controls = true; v.autoplay = true; v.playsInline = true;
+      stage.appendChild(v);
+    } else {
+      const img = document.createElement('img');
+      img.src = it.src; img.alt = it.label ?? title;
+      stage.appendChild(img);
+    }
+    caption.textContent = `${title}${it.label ? ' · ' + it.label : ''}  (${idx + 1} / ${items.length})`;
+    dlg.querySelectorAll<HTMLElement>('.lb-nav').forEach((b) => (b.hidden = items.length < 2));
+  }
+  function go(d: number) { idx = (idx + d + items.length) % items.length; render(); }
+  function close() { stage.innerHTML = ''; dlg.close(); }
+
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-gallery] [data-index]');
+    if (!btn) return;
+    const host = btn.closest<HTMLElement>('[data-gallery]')!;
+    items = JSON.parse(host.dataset.gallery!);
+    title = host.dataset.title ?? '';
+    idx = Number(btn.dataset.index);
+    render();
+    dlg.showModal();
+  });
+  dlg.querySelector('.lb-close')!.addEventListener('click', close);
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => go(-1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => go(1));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'ArrowRight') go(1);
+  });
+  // swipe on touch screens
+  let sx = 0;
+  stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+</script>

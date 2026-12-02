@@ -1,0 +1,47 @@
+---
+// Cycles the site accent colour (the "+", skill dots, background dot glow)
+// randomly between the secondary colours of the artist's colour wheel.
+// Toggle with SITE.accentCycle in src/site.ts.
+---
+<script is:inline>
+  (function () {
+    var COLORS = [
+      [255, 138, 61],  // orange
+      [61, 220, 132],  // green
+      [160, 102, 255], // violet
+    ];
+    var HOLD = 6000;   // ms to stay on a colour
+    var BLEND = 1500;  // ms to blend to the next colour
+    var root = document.documentElement;
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function set(c) {
+      window.__accent = c;
+      root.style.setProperty('--accent', 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')');
+    }
+    function pickOther(i) {
+      var j; do { j = Math.floor(Math.random() * COLORS.length); } while (j === i);
+      return j;
+    }
+
+    var idx = Math.floor(Math.random() * COLORS.length);
+    set(COLORS[idx]);
+    if (reduced) return;
+
+    function next() {
+      var from = window.__accent.slice();
+      idx = pickOther(idx);
+      var to = COLORS[idx];
+      var t0 = performance.now();
+      function step(now) {
+        var t = Math.min((now - t0) / BLEND, 1);
+        var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // ease in-out
+        set([0, 1, 2].map(function (k) { return Math.round(from[k] + (to[k] - from[k]) * e); }));
+        if (t < 1) requestAnimationFrame(step);
+        else setTimeout(next, HOLD);
+      }
+      requestAnimationFrame(step);
+    }
+    setTimeout(next, HOLD);
+  })();
+</script>

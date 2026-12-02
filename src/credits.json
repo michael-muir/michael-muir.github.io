@@ -1,0 +1,132 @@
+[
+  {
+    "title": "Wildwood",
+    "year": 2026,
+    "poster": "/media/posters/wildwood.jpg"
+  },
+  {
+    "title": "The Angry Birds Movie 2",
+    "year": 2019,
+    "poster": "/media/posters/angry-birds-2.jpg"
+  },
+  {
+    "title": "Spider-Man: Far from Home",
+    "year": 2019,
+    "poster": "/media/posters/spider-man-far-from-home.jpg"
+  },
+  {
+    "title": "Spider-Man: Into the Spider-Verse",
+    "year": 2018,
+    "poster": "/media/posters/spider-verse.jpg"
+  },
+  {
+    "title": "Smallfoot",
+    "year": 2018,
+    "poster": "/media/posters/smallfoot.jpg"
+  },
+  {
+    "title": "The Emoji Movie",
+    "year": 2017,
+    "poster": "/media/posters/emoji-movie.jpg"
+  },
+  {
+    "title": "Ghostbusters",
+    "year": 2016,
+    "poster": "/media/posters/ghostbusters.jpg"
+  },
+  {
+    "title": "Hotel Transylvania 2",
+    "year": 2015,
+    "poster": "/media/posters/hotel-transylvania-2.jpg"
+  },
+  {
+    "title": "The Amazing Spider-Man 2",
+    "year": 2014,
+    "poster": "/media/posters/amazing-spider-man-2.jpg"
+  },
+  {
+    "title": "The Smurfs 2",
+    "year": 2013,
+    "poster": "/media/posters/smurfs-2.jpg"
+  },
+  {
+    "title": "Men in Black 3",
+    "year": 2012,
+    "poster": "/media/posters/men-in-black-3.jpg"
+  },
+  {
+    "title": "The Smurfs",
+    "year": 2011,
+    "poster": "/media/posters/smurfs.jpg"
+  },
+  {
+    "title": "Alice in Wonderland",
+    "year": 2010,
+    "poster": "/media/posters/alice-in-wonderland.jpg"
+  },
+  {
+    "title": "Cloudy with a Chance of Meatballs",
+    "year": 2009,
+    "poster": "/media/posters/cloudy-meatballs.jpg"
+  },
+  {
+    "title": "Surf's Up",
+    "year": 2007,
+    "poster": "/media/posters/surfs-up.jpg"
+  },
+  {
+    "title": "Star Wars: Episode III - Revenge of the Sith",
+    "year": 2005,
+    "poster": "/media/posters/star-wars-iii.jpg"
+  },
+  {
+    "title": "Van Helsing",
+    "year": 2004,
+    "poster": "/media/posters/van-helsing.jpg"
+  },
+  {
+    "title": "Master and Commander: The Far Side of the World",
+    "year": 2003,
+    "poster": "/media/posters/master-and-commander.jpg"
+  },
+  {
+    "title": "Pirates of the Caribbean: The Curse of the Black Pearl",
+    "year": 2003,
+    "poster": "/media/posters/pirates-caribbean.jpg"
+  },
+  {
+    "title": "Hulk",
+    "year": 2003,
+    "poster": "/media/posters/hulk.jpg"
+  },
+  {
+    "title": "Harry Potter and the Chamber of Secrets",
+    "year": 2002,
+    "poster": "/media/posters/harry-potter-cos.jpg"
+  },
+  {
+    "title": "Star Wars: Episode II - Attack of the Clones",
+    "year": 2002,
+    "poster": "/media/posters/star-wars-ii.jpg"
+  },
+  {
+    "title": "The Time Machine",
+    "year": 2002,
+    "poster": "/media/posters/time-machine.jpg"
+  },
+  {
+    "title": "Planet of the Apes",
+    "year": 2001,
+    "poster": "/media/posters/planet-of-the-apes.jpg"
+  },
+  {
+    "title": "Pearl Harbor",
+    "year": 2001,
+    "poster": "/media/posters/pearl-harbor.jpg"
+  },
+  {
+    "title": "THX 1138 (Director's Cut)",
+    "year": 1971,
+    "poster": "/media/posters/thx-1138.jpg"
+  }
+]

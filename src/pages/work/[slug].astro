@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Vimeo from '../../components/Vimeo.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import { getCollection, render } from 'astro:content';
+import { sortProjects } from '../../sortProjects';
+
+export async function getStaticPaths() {
+  const all = sortProjects(await getCollection('projects'));
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: all[i - 1], next: all[i + 1] },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base title={d.title} description={d.summary}>
+  <article class="wrap">
+    <header class="project-head">
+      <p class="section-title">{d.category} &middot; {d.year}</p>
+      <h1>{d.title}</h1>
+      <p>{d.summary}</p>
+    </header>
+
+    {d.vimeoId ? <Vimeo id={d.vimeoId} title={d.title} />
+      : d.gallery?.length ? (
+        <ul class="gallery-grid" data-gallery={JSON.stringify(d.gallery)} data-title={d.title}>
+          {d.gallery.map((g, i) => (
+            <li>
+              <button type="button" class="set-item" data-index={i} aria-label={`View ${g.label ?? g.type}`}>
+                {g.type === 'video'
+                  ? <video src={g.src} poster={g.poster} muted loop playsinline autoplay preload="metadata"></video>
+                  : <img src={g.src} alt={g.label ?? d.title} loading="lazy" />}
+                {g.type === 'video' && <span class="play" aria-hidden="true">&#9654;</span>}
+                {g.label && <span class="item-label">{g.label}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )
+      : <img src={d.thumbnail} alt={d.title} />}
+
+    <dl class="facts">
+      <div><dt>Role</dt><dd>{d.role}</dd></div>
+      <div><dt>Tools</dt><dd>{d.tools.join(', ')}</dd></div>
+      <div><dt>Year</dt><dd>{d.year}</dd></div>
+      {d.link && <div><dt>Link</dt><dd><a href={d.link} target="_blank" rel="noopener">View &rarr;</a></dd></div>}
+    </dl>
+
+    {d.before && d.after && (
+      <>
+        <h2 class="section-title">Before / After</h2>
+        <BeforeAfter before={d.before} after={d.after} />
+      </>
+    )}
+
+    <div class="prose"><Content /></div>
+
+    <nav class="pager">
+      {prev ? <a href={`/work/${prev.id}`}>&larr; {prev.data.title}</a> : <span></span>}
+      {next ? <a href={`/work/${next.id}`}>{next.data.title} &rarr;</a> : <span></span>}
+    </nav>
+  </article>
+</Base>

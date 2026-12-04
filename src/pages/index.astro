@@ -15,6 +15,7 @@ const [head, ...rest] = SITE.headline.split('+');
 ---
 <Base>
   <header class="hero wrap">
+    {SITE.heroGlow && <div class="hero-bg" aria-hidden="true"><div class="hero-glow"></div><div class="hero-dots"></div></div>}
     <p class="name fade-in">{SITE.name}</p>
     <h1 class="fade-in">{head}{SITE.headline.includes('+') && <span class="plus">+</span>}{rest.join('+')}</h1>
     <p class="tagline fade-in">{SITE.tagline}</p>

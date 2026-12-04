@@ -14,7 +14,7 @@ import { SITE } from '../site';
     <ul class="ring">
       {credits.map((c) => (
         <li class="face">
-          <img src={c.poster} alt={`${c.title} (${c.year})`} title={`${c.title} (${c.year})`} width="200" height="300" loading="lazy" />
+          <img src={c.poster} alt={`${c.title} (${c.year})`} title={`${c.title} (${c.year})`} width="200" height="300" loading="lazy" draggable="false" />
         </li>
       ))}
     </ul>
@@ -109,10 +109,12 @@ import { SITE } from '../site';
 
   .cyl {
     position: relative; z-index: 1; height: calc(var(--h) + 50px); overflow: hidden;
+    cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
     perspective: 1500px; perspective-origin: 50% 50%;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   }
+  .cyl.dragging { cursor: grabbing; }
   .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; list-style: none; transform-style: preserve-3d; }
   .face {
     position: absolute; width: var(--w); height: var(--h);
@@ -179,19 +181,60 @@ import { SITE } from '../site';
       }
     }
 
+    // Grab and spin: dragging turns the cylinder so the front poster follows the pointer,
+    // and letting go keeps it spinning with a little momentum.
+    let dragging = false;
+    let dragX = 0;
+    let moveT = 0;
+    let spin = 0; // degrees per second left over from a fling
+    const degPerPx = () => (180 / Math.PI) / R;
+
     function tick(now: number) {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (!paused && !document.hidden) { angle -= SPEED * dt; render(); }
+      if (!dragging && !document.hidden) {
+        if (Math.abs(spin) > 0.5) { angle += spin * dt; spin *= Math.pow(0.04, dt); render(); }
+        else if (!paused) { spin = 0; angle -= SPEED * dt; render(); }
+      }
       requestAnimationFrame(tick);
     }
 
+    cyl.addEventListener('pointerdown', (e) => {
+      dragging = true; dragX = e.clientX; spin = 0; moveT = performance.now();
+      cyl.classList.add('dragging');
+      cyl.setPointerCapture(e.pointerId);
+    });
+    cyl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const d = (e.clientX - dragX) * degPerPx();
+      dragX = e.clientX;
+      angle += d;
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - moveT) / 1000);
+      spin = spin * 0.6 + (d / dt) * 0.4;
+      moveT = now;
+      render();
+    });
+    const endDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false; cyl.classList.remove('dragging');
+      if (cyl.hasPointerCapture(e.pointerId)) cyl.releasePointerCapture(e.pointerId);
+      // a pause before letting go means no fling
+      if (performance.now() - moveT > 120) spin = 0;
+      spin = Math.max(-400, Math.min(400, spin));
+      last = performance.now();
+      if (e.pointerType !== 'mouse') paused = false; // touch: resume the slow turn once the fling settles
+    };
+    cyl.addEventListener('pointerup', endDrag);
+    cyl.addEventListener('pointercancel', endDrag);
+
     layout();
     window.addEventListener('resize', layout);
-    if (!reduced) {
+    if (reduced) paused = true; // no automatic turning, but grabbing still works
+    else {
       cyl.addEventListener('mouseenter', () => { paused = true; });
       cyl.addEventListener('mouseleave', () => { paused = false; last = performance.now(); });
-      requestAnimationFrame(tick);
     }
+    requestAnimationFrame(tick);
   });
 </script>

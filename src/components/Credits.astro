@@ -9,7 +9,7 @@ import { SITE } from '../site';
     <a class="credits-imdb" href={SITE.links.imdb} target="_blank" rel="noopener">Full credits on IMDb &rarr;</a>
   </div>
   <div class="wrap cyl-wrap">
-  {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><span class="flare-streak"></span><span class="flare-core"></span><i class="flare-star">{[0,22,45,68,90,112,135,158].map((a) => <b style={`--a:${a}deg`}></b>)}</i><i class="flare-hot"></i></div>}
+  {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><span class="flare-streak"></span><span class="flare-core"></span><i class="flare-star">{[0,22,45,68,90,112,135,158].map((a) => <b style={`--a:${a}deg`}></b>)}</i><i class="flare-ring r1"></i><i class="flare-ring r2"></i><i class="flare-ring r3"></i><i class="flare-blowfish"></i><em class="ghost h" style="--x:-3.1;--s:0.5"></em><em class="ghost c" style="--x:-1.9;--s:0.28"></em><em class="ghost h" style="--x:-1.15;--s:0.8"></em><em class="ghost c" style="--x:-0.55;--s:0.18"></em><em class="ghost c" style="--x:0.7;--s:0.35"></em><em class="ghost h" style="--x:1.35;--s:0.6"></em><em class="ghost c" style="--x:2.4;--s:0.22"></em><em class="ghost c" style="--x:3.4;--s:0.9"></em><i class="flare-hot"></i></div>}
   <div class="cyl" data-cyl>
     <ul class="ring">
       {credits.map((c) => (
@@ -70,8 +70,37 @@ import { SITE } from '../site';
   }
   .flare-star b:nth-child(odd) { width: calc(var(--h) * .9); opacity: .5; }
   .flare-star b:first-child { display: none; } /* 0deg is already the long horizontal streak */
+  /* anamorphic rings: wide, thin ellipses around the source */
+  .flare-ring {
+    position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); border-radius: 50%;
+    border: 1px solid rgba(60,130,255,.28); box-shadow: 0 0 6px rgba(40,110,255,.25), inset 0 0 6px rgba(40,110,255,.18);
+  }
+  .flare-ring.r1 { width: calc(var(--w) * 2.2); height: calc(var(--w) * .55); }
+  .flare-ring.r2 { width: calc(var(--w) * 3.6); height: calc(var(--w) * .9); border-color: rgba(90,90,255,.18); }
+  .flare-ring.r3 { width: calc(var(--w) * 5.4); height: calc(var(--w) * 1.35); border-color: rgba(40,150,255,.12); border-width: 2px; }
+  /* blowfish: a dense ball of fine short spikes around the core */
+  .flare-blowfish {
+    position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
+    width: calc(var(--w) * 1.05); height: calc(var(--w) * 1.05); border-radius: 50%;
+    background: repeating-conic-gradient(from 3deg, rgba(110,170,255,.55) 0 .7deg, transparent 1.2deg 5deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 12%, #000 22%, rgba(0,0,0,.4) 45%, transparent 70%);
+    mask-image: radial-gradient(circle, transparent 12%, #000 22%, rgba(0,0,0,.4) 45%, transparent 70%);
+    opacity: .7; animation: blowfish-turn 60s linear infinite;
+  }
+  @keyframes blowfish-turn { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  /* ghosts: soft discs and hexagons strung along the horizontal axis */
+  .ghost {
+    position: absolute; top: 0; left: calc(50% + var(--w) * var(--x));
+    width: calc(var(--w) * var(--s)); height: calc(var(--w) * var(--s));
+    transform: translate(-50%, -50%);
+  }
+  .ghost.c { border-radius: 50%; background: radial-gradient(circle, rgba(40,100,255,.05) 40%, rgba(70,140,255,.22) 68%, rgba(120,90,255,.12) 74%, transparent 78%); }
+  .ghost.h {
+    clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
+    background: radial-gradient(circle, rgba(30,90,255,.08), rgba(60,130,255,.18) 70%, rgba(150,110,255,.14));
+  }
   @keyframes flare-breathe { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .flare-streak { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .flare-streak, .flare-blowfish { animation: none; } }
 
   .cyl {
     position: relative; z-index: 1; height: calc(var(--h) + 50px); overflow: hidden;

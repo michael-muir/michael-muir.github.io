@@ -73,6 +73,22 @@
 
   function start() { if (!running && !document.hidden) { running = true; requestAnimationFrame(loop); } }
 
+  // Keep the accent hero dots (.hero-dots, CSS) on exactly the same grid as this canvas:
+  // the canvas is fixed to the window, so shift each pattern by its offset from the window corner.
+  const heroDots = [...document.querySelectorAll<HTMLElement>('.hero-dots')];
+  let aligning = false;
+  function alignHeroDots() {
+    aligning = false;
+    for (const el of heroDots) {
+      const r = el.getBoundingClientRect();
+      el.style.backgroundPosition = `${-(r.left % SPACING)}px ${-(r.top % SPACING)}px`;
+    }
+  }
+  function queueAlign() { if (heroDots.length && !aligning) { aligning = true; requestAnimationFrame(alignHeroDots); } }
+  alignHeroDots();
+  window.addEventListener('scroll', queueAlign, { passive: true });
+  window.addEventListener('resize', queueAlign);
+
   resize();
   window.addEventListener('resize', resize);
 

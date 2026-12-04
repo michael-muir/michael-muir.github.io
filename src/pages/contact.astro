@@ -25,6 +25,10 @@ const encoded = Buffer.from(SITE.email.split('').reverse().join('')).toString('b
         a.textContent = email;
       }
     </script>
+    <p style="margin-top:2rem;">
+      I also write about learning AI, from my first fast.ai notebooks to agents and generative tools, on my blog,
+      <a href="/astro_blog/">Learning, Unlearning, Relearning</a>.
+    </p>
     <ul class="social" style="display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:1.75rem; list-style:none; padding:0; margin:2.5rem 0 0;">
       {Object.entries(SITE.links).map(([k, v]) => (
         <li style="display:inline-flex; margin:0; padding:0;"><a style="display:inline-flex;" href={v} target="_blank" rel="noopener" aria-label={LINK_LABELS[k] ?? k} title={LINK_LABELS[k] ?? k}><SocialIcon name={k} /></a></li>

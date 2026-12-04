@@ -65,10 +65,10 @@ import { SITE } from '../site';
   .flare-star b {
     position: absolute; left: 0; top: 0; width: calc(var(--h) * 1.5); height: 2px;
     transform: translate(-50%, -50%) rotate(var(--a));
-    background: linear-gradient(90deg, transparent, rgba(40,120,255,.5) 30%, #f2f8ff 50%, rgba(40,120,255,.5) 70%, transparent);
-    filter: blur(.6px);
+    background: linear-gradient(90deg, transparent, rgba(20,70,255,.3) 30%, rgba(70,140,255,.7) 50%, rgba(20,70,255,.3) 70%, transparent);
+    filter: blur(.6px); opacity: .75;
   }
-  .flare-star b:nth-child(odd) { width: calc(var(--h) * .9); opacity: .7; }
+  .flare-star b:nth-child(odd) { width: calc(var(--h) * .9); opacity: .5; }
   .flare-star b:first-child { display: none; } /* 0deg is already the long horizontal streak */
   @keyframes flare-breathe { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .flare-streak { animation: none; } }

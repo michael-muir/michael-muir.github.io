@@ -9,7 +9,7 @@ import { SITE } from '../site';
     <a class="credits-imdb" href={SITE.links.imdb} target="_blank" rel="noopener">Full credits on IMDb &rarr;</a>
   </div>
   <div class="wrap cyl-wrap">
-  {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><span class="flare-streak"></span><span class="flare-core"></span></div>}
+  {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><span class="flare-streak"></span><span class="flare-core"></span><i class="flare-star">{[0,22,45,68,90,112,135,158].map((a) => <b style={`--a:${a}deg`}></b>)}</i><i class="flare-hot"></i></div>}
   <div class="cyl" data-cyl>
     <ul class="ring">
       {credits.map((c) => (
@@ -37,14 +37,15 @@ import { SITE } from '../site';
     position: absolute; top: 50%; height: 0; pointer-events: none; z-index: 0;
     left: calc(clamp(1.25rem, 4vw, 3rem) - var(--w) * 1.5);
     right: calc(clamp(1.25rem, 4vw, 3rem) - var(--w) * 1.5);
-    animation: flare-breathe 7s ease-in-out infinite;
+    --flick: 1; filter: brightness(var(--flick));
   }
   .flare span { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-50%); border-radius: 50%; }
   .flare-streak {
     height: 6px;
-    background: linear-gradient(90deg, transparent, rgba(70,140,255,.25) 12%, rgba(120,190,255,.85) 42%, #eaf6ff 50%, rgba(120,190,255,.85) 58%, rgba(70,140,255,.25) 88%, transparent);
+    background: linear-gradient(90deg, transparent, rgba(20,80,255,.3) 12%, rgba(50,130,255,.9) 42%, #e4f0ff 50%, rgba(50,130,255,.9) 58%, rgba(20,80,255,.3) 88%, transparent);
     filter: blur(1.5px);
-    box-shadow: 0 0 18px 4px rgba(80,150,255,.35);
+    box-shadow: 0 0 20px 5px rgba(30,100,255,.45);
+    animation: flare-breathe 7s ease-in-out infinite;
   }
   .flare-core {
     height: 2px; left: 15% !important; right: 15% !important;
@@ -52,10 +53,25 @@ import { SITE } from '../site';
   }
   .flare-glow {
     height: calc(var(--h) * 1.1); left: 30% !important; right: 30% !important;
-    background: radial-gradient(ellipse at center, rgba(110,175,255,.35), rgba(60,120,255,.12) 40%, transparent 70%);
+    background: radial-gradient(ellipse at center, rgba(40,110,255,.42), rgba(20,70,255,.15) 40%, transparent 70%);
   }
-  @keyframes flare-breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .flare { animation: none; } }
+  /* hot centre + shorter spikes radiating in all directions */
+  .flare-hot, .flare-star { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); }
+  .flare-hot {
+    width: calc(var(--w) * .55); height: calc(var(--w) * .55); border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 8%, rgba(200,225,255,.95) 16%, rgba(60,140,255,.55) 38%, rgba(20,80,255,.15) 60%, transparent 72%);
+  }
+  .flare-star { width: 0; height: 0; }
+  .flare-star b {
+    position: absolute; left: 0; top: 0; width: calc(var(--h) * 1.5); height: 2px;
+    transform: translate(-50%, -50%) rotate(var(--a));
+    background: linear-gradient(90deg, transparent, rgba(40,120,255,.5) 30%, #f2f8ff 50%, rgba(40,120,255,.5) 70%, transparent);
+    filter: blur(.6px);
+  }
+  .flare-star b:nth-child(odd) { width: calc(var(--h) * .9); opacity: .7; }
+  .flare-star b:first-child { display: none; } /* 0deg is already the long horizontal streak */
+  @keyframes flare-breathe { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .flare-streak { animation: none; } }
 
   .cyl {
     position: relative; z-index: 1; height: calc(var(--h) + 50px); overflow: hidden;
@@ -79,6 +95,7 @@ import { SITE } from '../site';
     const n = faces.length;
     const step = 360 / n;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const flare = cyl.parentElement?.querySelector<HTMLElement>('.flare');
     const SPEED = 4; // degrees per second (one full turn every 90s)
     let R = 500;
     let angle = 0;
@@ -107,10 +124,19 @@ import { SITE } from '../site';
         let rel = ((i * step + angle) % 360 + 540) % 360 - 180;
         const c = Math.cos((rel * Math.PI) / 180);
         const light = c > 0 ? 0.25 + 0.75 * Math.pow(c, 1.4) : 0;
-        f.style.opacity = String(c > 0 ? Math.min(1, 0.15 + c * 1.1) : 0);
+        f.style.opacity = c > 0 ? '1' : '0';
         f.style.filter = `brightness(${light.toFixed(3)})`;
         f.style.zIndex = String(Math.round(c * 100) + 100);
       });
+      if (flare) {
+        // flicker as a poster edge rolls across the centre
+        let near = 180;
+        faces.forEach((_, i) => { near = Math.min(near, Math.abs(((i * step + angle) % 360 + 540) % 360 - 180)); });
+        const edge = (Math.atan((faces[0].offsetWidth / 2) / R) * 180) / Math.PI; // angle of a poster's edge
+        const k = Math.exp(-Math.pow((near - edge) / 1.2, 2));
+        const v = 1 + k * (Math.random() * 0.5 - 0.15);
+        flare.style.setProperty('--flick', v.toFixed(3));
+      }
     }
 
     function tick(now: number) {

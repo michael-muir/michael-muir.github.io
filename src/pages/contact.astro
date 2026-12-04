@@ -7,7 +7,8 @@ const encoded = Buffer.from(SITE.email.split('').reverse().join('')).toString('b
 ---
 <Base title="Contact">
   <section class="wrap">
-    <header class="project-head">
+    <header class="project-head has-glow">
+      {SITE.heroGlow && <div class="hero-bg" aria-hidden="true"><div class="hero-glow"></div><div class="hero-dots"></div></div>}
       <p class="section-title">Contact</p>
       <h1><span class="accent-bar">Let's m</span>ake something.</h1>
       <p class="open-to">Open to creative technology, real-time and AI roles, as well as VFX supervision, pipeline development, look development, lighting and compositing.</p>

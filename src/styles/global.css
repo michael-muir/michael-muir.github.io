@@ -24,8 +24,8 @@ img, video, iframe { display: block; max-width: 100%; }
 
 /* Hero */
 /* Home hero glow + dots in the cycling accent (SITE.heroGlow). Dots line up with DotField's 28px grid. */
-.hero { position: relative; }
-.hero > :not(.hero-bg) { position: relative; z-index: 1; }
+.hero, .has-glow { position: relative; }
+.hero > :not(.hero-bg), .has-glow > :not(.hero-bg) { position: relative; z-index: 1; }
 .hero-bg { position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none; overflow: hidden; }
 .hero-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 36% 70% at 62% 50%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%); }
 .hero-dots { position: absolute; inset: 0; background-image: radial-gradient(circle, color-mix(in srgb, var(--accent) 95%, transparent) 2.1px, transparent 2.8px); background-size: 28px 28px; background-attachment: fixed;

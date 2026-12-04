@@ -4,7 +4,8 @@ import { SITE } from '../site';
 ---
 <Base title="About">
   <section class="wrap">
-    <header class="project-head">
+    <header class="project-head has-glow">
+      {SITE.heroGlow && <div class="hero-bg" aria-hidden="true"><div class="hero-glow"></div><div class="hero-dots"></div></div>}
       <p class="section-title">About</p>
       <h1>{SITE.name} <span class="plus">+</span></h1>
       <p>{SITE.tagline}</p>

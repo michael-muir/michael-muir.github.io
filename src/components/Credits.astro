@@ -9,7 +9,7 @@ import { SITE } from '../site';
     <a class="credits-imdb" href={SITE.links.imdb} target="_blank" rel="noopener">Full credits on IMDb &rarr;</a>
   </div>
   <div class="wrap cyl-wrap">
-  {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><i class="flare-star">{[0,22,45,68,90,112,135,158].map((a) => <b style={`--a:${a}deg`}></b>)}</i><i class="flare-blowfish"></i><i class="flare-hot"></i></div>}
+  {SITE.lensFlare && <div class="flare" aria-hidden="true"><i class="flare-back"></i><span class="flare-glow"></span><i class="flare-star">{[0,22,45,68,90,112,135,158].map((a) => <b style={`--a:${a}deg`}></b>)}</i><i class="flare-blowfish"></i><i class="flare-hot"></i></div>}
   <div class="cyl" data-cyl>
     <ul class="ring">
       {credits.map((c) => (
@@ -59,6 +59,13 @@ import { SITE } from '../site';
   .flare-glow {
     height: calc(var(--h) * 1.1); left: 30% !important; right: 30% !important;
     background: radial-gradient(ellipse at center, rgba(40,110,255,.42), rgba(20,70,255,.15) 40%, transparent 70%);
+  }
+  /* Backlight: a big soft glow that blooms behind a poster while it covers the flare's core */
+  .flare-back {
+    position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
+    width: calc(var(--w) * 3.2); height: calc(var(--h) * 1.8); border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(210,230,255,.85) 0, rgba(80,150,255,.55) 22%, rgba(30,90,255,.22) 45%, transparent 68%);
+    opacity: var(--back, 0); transition: opacity .45s ease;
   }
   /* hot centre + shorter spikes radiating in all directions */
   .flare-hot, .flare-star { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); }
@@ -177,6 +184,7 @@ import { SITE } from '../site';
         if (front) {
           front.style.setProperty('--flick', v.toFixed(3));
           front.style.setProperty('--front', near < edge ? '0' : '1');
+          flare.style.setProperty('--back', near < edge ? '1' : '0');
         }
       }
     }

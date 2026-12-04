@@ -35,9 +35,9 @@ img, video, iframe { display: block; max-width: 100%; }
 .hero h1 { font-size: clamp(2.6rem, 7.2vw, 6.4rem); font-weight: 700; line-height: .95; letter-spacing: -.03em; }
 .plus { color: var(--accent); display: inline-block; animation: pulse 3s ease-in-out infinite; }
 .hero .tagline { font-size: clamp(1.25rem, 2.6vw, 2rem); font-weight: 300; margin-top: 1rem; }
-.hero .skills { margin-top: 1.75rem; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; row-gap: .35rem; }
+.hero .skills { margin-top: 1.75rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; row-gap: .35rem; }
 .hero .skills span { white-space: nowrap; display: inline-flex; align-items: center; }
-.hero .skills span:not(:last-child)::after { content: '\00B7'; margin: 0 .5em; color: var(--accent); font-size: 2.2em; line-height: 0; }
+.hero .skills span:not(:last-child)::after { content: '\00B7'; margin: 0 .45em; color: var(--accent); font-size: 3.2em; line-height: 0; }
 @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .6; transform: scale(.92); } }
 
 .fade-in { opacity: 0; transform: translateY(16px); transition: opacity .8s ease, transform .8s ease; }

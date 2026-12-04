@@ -9,7 +9,7 @@ import { SITE } from '../site';
     <a class="credits-imdb" href={SITE.links.imdb} target="_blank" rel="noopener">Full credits on IMDb &rarr;</a>
   </div>
   <div class="wrap cyl-wrap">
-  {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><i class="flare-star">{[0,22,45,68,90,112,135,158].map((a) => <b style={`--a:${a}deg`}></b>)}</i><i class="flare-ring r1"></i><i class="flare-ring r3"></i><i class="flare-blowfish"></i><i class="flare-hot"></i></div>}
+  {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><i class="flare-star">{[0,22,45,68,90,112,135,158].map((a) => <b style={`--a:${a}deg`}></b>)}</i><i class="flare-blowfish"></i><i class="flare-hot"></i></div>}
   <div class="cyl" data-cyl>
     <ul class="ring">
       {credits.map((c) => (
@@ -19,7 +19,7 @@ import { SITE } from '../site';
       ))}
     </ul>
   </div>
-  {SITE.lensFlare && <div class="flare flare-front" aria-hidden="true"><span class="flare-streak"></span><span class="flare-core"></span><em class="ghost h" style="--x:-1.55;--s:0.5"></em><em class="ghost c" style="--x:-0.95;--s:0.28"></em><em class="ghost h" style="--x:-0.575;--s:0.8"></em><em class="ghost c" style="--x:-0.275;--s:0.18"></em><em class="ghost c" style="--x:0.35;--s:0.35"></em><em class="ghost h" style="--x:0.675;--s:0.6"></em><em class="ghost c" style="--x:1.2;--s:0.22"></em><em class="ghost c" style="--x:1.7;--s:0.9"></em></div>}
+  {SITE.lensFlare && <div class="flare flare-front" aria-hidden="true"><span class="flare-streak"></span><span class="flare-core"></span><i class="flare-ring r1"></i><i class="flare-ring r3"></i><em class="ghost h" style="--x:-1.55;--s:0.5"></em><em class="ghost c" style="--x:-0.95;--s:0.28"></em><em class="ghost h" style="--x:-0.575;--s:0.8"></em><em class="ghost c" style="--x:-0.275;--s:0.18"></em><em class="ghost c" style="--x:0.35;--s:0.35"></em><em class="ghost h" style="--x:0.675;--s:0.6"></em><em class="ghost c" style="--x:1.2;--s:0.22"></em><em class="ghost c" style="--x:1.7;--s:0.9"></em></div>}
   </div>
 </section>
 
@@ -41,7 +41,7 @@ import { SITE } from '../site';
     --flick: 1; filter: brightness(var(--flick));
   }
   .flare span { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-50%); border-radius: 50%; }
-  /* The long horizontal streak and the ghosts sit in front of the posters and fades out while a poster
+  /* The long horizontal streak, rings and ghosts sit in front of the posters and fades out while a poster
      covers the flare's centre (opacity set from the script). */
   .flare-front { z-index: 2; mix-blend-mode: screen; opacity: var(--front, 1); transition: opacity .45s ease; }
   .flare-streak {

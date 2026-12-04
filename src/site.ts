@@ -32,6 +32,7 @@ export const SITE = {
     linkedin: 'https://www.linkedin.com/in/muirmichael/',
     github: 'https://github.com/michael-muir',
     imdb: 'https://www.imdb.com/name/nm1145926/',
+    blog: 'https://michael-muir.com/astro_blog/',
   },
 };
 
@@ -41,4 +42,5 @@ export const LINK_LABELS: Record<string, string> = {
   linkedin: 'LinkedIn',
   github: 'GitHub',
   imdb: 'IMDb',
+  blog: 'Blog',
 };

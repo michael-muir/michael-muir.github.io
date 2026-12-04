@@ -14,8 +14,8 @@ const encoded = Buffer.from(SITE.email.split('').reverse().join('')).toString('b
       <p class="open-to">Open to creative technology, real-time and AI roles, as well as VFX supervision, pipeline development, look development, lighting and compositing.</p>
     </header>
     <p>
-      <a class="btn" id="email-link" data-e={encoded} href="#contact">Show email address</a>
-      <noscript><span class="btn">{SITE.email.replace('@', ' [at] ').replace(/\./g, ' [dot] ')}</span></noscript>
+      <a class="btn btn-accent" id="email-link" data-e={encoded} href="#contact">Show email address</a>
+      <noscript><span class="btn btn-accent">{SITE.email.replace('@', ' [at] ').replace(/\./g, ' [dot] ')}</span></noscript>
     </p>
     <script>
       // The address is stored reversed and base64-encoded so spam bots scraping the HTML can't read it.

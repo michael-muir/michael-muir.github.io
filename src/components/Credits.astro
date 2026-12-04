@@ -8,7 +8,8 @@ import { SITE } from '../site';
     <h2 id="credits-title" class="section-title">Filmography</h2>
     <a class="credits-imdb" href={SITE.links.imdb} target="_blank" rel="noopener">Full credits on IMDb &rarr;</a>
   </div>
-  <div class="wrap">
+  <div class="wrap cyl-wrap">
+  {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><span class="flare-streak"></span><span class="flare-core"></span></div>}
   <div class="cyl" data-cyl>
     <ul class="ring">
       {credits.map((c) => (
@@ -28,9 +29,36 @@ import { SITE } from '../site';
   .credits-imdb { font-size: .8rem; color: var(--muted); }
   .credits-imdb:hover { color: var(--fg); }
 
+  .credits { overflow-x: clip; }
+  .cyl-wrap { position: relative; --w: clamp(84px, 10.5vw, 150px); --h: calc(var(--w) * 1.5); }
+
+  /* Anamorphic lens flare behind the cylinder; reaches about 1.5 poster widths past the layout edges */
+  .flare {
+    position: absolute; top: 50%; height: 0; pointer-events: none; z-index: 0;
+    left: calc(clamp(1.25rem, 4vw, 3rem) - var(--w) * 1.5);
+    right: calc(clamp(1.25rem, 4vw, 3rem) - var(--w) * 1.5);
+    animation: flare-breathe 7s ease-in-out infinite;
+  }
+  .flare span { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-50%); border-radius: 50%; }
+  .flare-streak {
+    height: 6px;
+    background: linear-gradient(90deg, transparent, rgba(70,140,255,.25) 12%, rgba(120,190,255,.85) 42%, #eaf6ff 50%, rgba(120,190,255,.85) 58%, rgba(70,140,255,.25) 88%, transparent);
+    filter: blur(1.5px);
+    box-shadow: 0 0 18px 4px rgba(80,150,255,.35);
+  }
+  .flare-core {
+    height: 2px; left: 15% !important; right: 15% !important;
+    background: linear-gradient(90deg, transparent, #fff 50%, transparent);
+  }
+  .flare-glow {
+    height: calc(var(--h) * 1.1); left: 30% !important; right: 30% !important;
+    background: radial-gradient(ellipse at center, rgba(110,175,255,.35), rgba(60,120,255,.12) 40%, transparent 70%);
+  }
+  @keyframes flare-breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .flare { animation: none; } }
+
   .cyl {
-    --w: clamp(84px, 10.5vw, 150px); --h: calc(var(--w) * 1.5);
-    position: relative; height: calc(var(--h) + 50px); overflow: hidden;
+    position: relative; z-index: 1; height: calc(var(--h) + 50px); overflow: hidden;
     perspective: 1500px; perspective-origin: 50% 50%;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);

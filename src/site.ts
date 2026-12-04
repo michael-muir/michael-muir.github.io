@@ -26,6 +26,8 @@ export const SITE = {
   dots: true,
   // Accent colour drifts randomly between orange, green and violet. Set to false for solid orange.
   accentCycle: true,
+  // Blue anamorphic lens flare behind the Filmography posters. Set to false to turn it off.
+  lensFlare: true,
   email: 'mvmuir@gmail.com',
   links: {
     vimeo: 'https://vimeo.com/showcase/12520440',

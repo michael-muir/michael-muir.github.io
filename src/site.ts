@@ -30,6 +30,8 @@ export const SITE = {
   heroGlow: true,
   // Blue anamorphic lens flare behind the Filmography posters. Set to false to turn it off.
   lensFlare: true,
+  // 3D award statuette (turntable sprite) in front of posters with an "award" field in credits.json
+  awardStatuettes: true,
   email: 'mvmuir@gmail.com',
   links: {
     vimeo: 'https://vimeo.com/showcase/12520440',

@@ -32,7 +32,7 @@ export const SITE = {
   lensFlare: true,
   // 3D award statuette (turntable sprite) in front of posters with an "award" field in credits.json
   awardStatuettes: true,
-  // Subtle moving glint on the statuette's gold figure as it passes the front. Set to false to turn it off.
+  // Small star sparkles that pop on the statuette's gold figure to draw the eye. Set to false to turn it off.
   awardGlints: true,
   email: 'mvmuir@gmail.com',
   links: {

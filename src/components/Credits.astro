@@ -17,7 +17,7 @@ import { SITE } from '../site';
           <li class="face">
             <img src={c.poster} alt={`${c.title} (${c.year})`} title={`${c.title} (${c.year})${c.award ? `\n${c.award}` : ''}`} width="200" height="300" loading="lazy" draggable="false" />
           </li>
-          {SITE.awardStatuettes && c.award && <li class="award" role="img" aria-label={c.award} title={c.award} data-award={i}></li>}
+          {SITE.awardStatuettes && c.award && <li class:list={['award', { glint: SITE.awardGlints }]} role="img" aria-label={c.award} title={c.award} data-award={i}></li>}
         </>
       ))}
     </ul>
@@ -130,8 +130,18 @@ import { SITE } from '../site';
   .award {
     position: absolute; width: calc(var(--w) * .44); aspect-ratio: 144 / 240;
     left: calc(var(--w) * -.22); top: calc(var(--w) * -.3667); /* centred on the ring origin; placed by the script */
-    background: url(/media/awards/statuette-turntable.webp) 0 0 / 4800% 100% no-repeat;
+    background: url(/media/awards/statuette-turntable.webp) var(--fx, 0%) 0 / 4800% 100% no-repeat;
     filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); pointer-events: none;
+  }
+  /* Subtle glint: a soft diagonal highlight that slides over the gold figure as the poster passes
+     the front (--g set by the script). Masked by the same sprite frame, and kept to the figure
+     (top 63% of the frame), so it never lands on the base. */
+  .award.glint::after {
+    content: ""; position: absolute; inset: 0; mix-blend-mode: screen;
+    background: linear-gradient(110deg, transparent 44%, rgba(255,246,210,.16) 47.5%, rgba(255,252,235,.5) 50%, rgba(255,246,210,.16) 52.5%, transparent 56%)
+      var(--g, 0%) 0 / 300% 63% no-repeat;
+    -webkit-mask: url(/media/awards/statuette-turntable.webp) var(--fx, 0%) 0 / 4800% 100% no-repeat;
+    mask: url(/media/awards/statuette-turntable.webp) var(--fx, 0%) 0 / 4800% 100% no-repeat;
   }
   .face img { width: 100%; height: 100%; object-fit: cover; display: block; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 </style>
@@ -190,7 +200,9 @@ import { SITE } from '../site';
           aw.style.filter = `brightness(${light.toFixed(3)}) drop-shadow(0 6px 8px rgba(0,0,0,.6))`;
           aw.style.zIndex = String(Math.round(c * 100) + 101);
           const k = ((Math.round(rel / (360 / AWARD_FRAMES)) % AWARD_FRAMES) + AWARD_FRAMES) % AWARD_FRAMES;
-          aw.style.backgroundPositionX = `${(k / (AWARD_FRAMES - 1)) * 100}%`;
+          aw.style.setProperty('--fx', `${(k / (AWARD_FRAMES - 1)) * 100}%`);
+          // glint sweeps across the figure while the poster turns through the front (±35°)
+          aw.style.setProperty('--g', `${Math.max(0, Math.min(100, (35 - rel) / 70 * 100)).toFixed(1)}%`);
         }
       });
       if (flare) {

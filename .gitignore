@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .env
+assets-src/statuette/frames/
+assets-src/statuette/still.png

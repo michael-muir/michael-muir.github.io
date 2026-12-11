@@ -1,10 +1,14 @@
 ---
 // Faint interactive dot grid behind the page. Toggle with SITE.dots in src/site.ts.
+// The canvas is anchored to the page (not the window), so the browser scrolls it together with
+// the content and the CSS hero dots; it is just repositioned as you scroll further.
 ---
-<canvas id="dot-field" aria-hidden="true"></canvas>
+<div class="dot-clip" aria-hidden="true"><canvas id="dot-field"></canvas></div>
 
 <style>
-  #dot-field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+  /* page-sized clip so the canvas never makes the page longer (body is position: relative) */
+  .dot-clip { position: absolute; inset: 0; overflow: clip; z-index: -1; pointer-events: none; }
+  #dot-field { position: absolute; left: 0; top: 0; }
 </style>
 
 <script>
@@ -15,6 +19,7 @@
   const MAX_SIZE = 2.2;        // dot radius right under the cursor
   const FALLBACK = [255, 138, 61]; // used if the accent cycler is off
   const FADE = 0.08;           // how quickly dots settle back (higher = faster)
+  const PAD_ROWS = 12;         // spare rows above and below the window, so fast scrolling never shows an edge
 
   const canvas = document.getElementById('dot-field') as HTMLCanvasElement;
   const ctx = canvas.getContext('2d')!;
@@ -23,16 +28,39 @@
 
   let w = 0, h = 0, cols = 0, rows = 0, dpr = 1;
   let glow = new Float32Array(0);
-  let mx = -9999, my = -9999;
+  let row0 = 0;                // first grid row the canvas covers (page coordinates)
+  let mx = -9999, my = -9999;  // pointer, page coordinates
+  let cx = -9999, cy = -9999;  // pointer, window coordinates
   let running = false;
+
+  function firstRow() { return Math.max(0, Math.floor(window.scrollY / SPACING) - PAD_ROWS); }
+
+  function place(newRow0: number) {
+    const shift = newRow0 - row0;
+    if (shift) {
+      // keep each dot's fading glow with that dot when the canvas moves
+      const next = new Float32Array(cols * rows);
+      for (let r = 0; r < rows; r++) {
+        const src = r + shift;
+        if (src >= 0 && src < rows) next.set(glow.subarray(src * cols, src * cols + cols), r * cols);
+      }
+      glow = next;
+    }
+    row0 = newRow0;
+    canvas.style.transform = `translateY(${row0 * SPACING}px)`;
+  }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth; h = window.innerHeight;
+    w = document.documentElement.clientWidth;
+    rows = Math.ceil(window.innerHeight / SPACING) + 2 * PAD_ROWS + 1;
+    h = rows * SPACING;
     canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = Math.ceil(w / SPACING) + 1; rows = Math.ceil(h / SPACING) + 1;
+    cols = Math.ceil(w / SPACING) + 1;
     glow = new Float32Array(cols * rows);
+    row0 = firstRow(); place(row0);
     draw();
   }
 
@@ -40,11 +68,13 @@
     ctx.clearRect(0, 0, w, h);
     let changing = false;
     const off = SPACING / 2;
+    const top = row0 * SPACING;
+    const ACCENT = (window as any).__accent || FALLBACK;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c;
         const x = c * SPACING + off, y = r * SPACING + off;
-        const dx = x - mx, dy = y - my;
+        const dx = x - mx, dy = y + top - my;
         const d = Math.sqrt(dx * dx + dy * dy);
         const target = d < RADIUS ? 1 - d / RADIUS : 0;
         // rise quickly toward the cursor, fade out slowly behind it
@@ -54,7 +84,6 @@
         const g = glow[i] * glow[i];
         const size = BASE_SIZE + (MAX_SIZE - BASE_SIZE) * g;
         const a = BASE_ALPHA + (0.85 - BASE_ALPHA) * g;
-        const ACCENT = (window as any).__accent || FALLBACK;
         const R = Math.round(255 + (ACCENT[0] - 255) * g);
         const G = Math.round(255 + (ACCENT[1] - 255) * g);
         const B = Math.round(255 + (ACCENT[2] - 255) * g);
@@ -73,28 +102,39 @@
 
   function start() { if (!running && !document.hidden) { running = true; requestAnimationFrame(loop); } }
 
-  // Keep the accent hero dots (.hero-dots, CSS) on exactly the same grid as this canvas:
-  // the canvas is fixed to the window, so shift each pattern by its offset from the window corner.
+  // Keep the accent hero dots (.hero-dots, CSS) on exactly the same grid as this canvas.
+  // Both are anchored to the page, so this only needs redoing when the layout changes.
   const heroDots = [...document.querySelectorAll<HTMLElement>('.hero-dots')];
-  let aligning = false;
   function alignHeroDots() {
-    aligning = false;
     for (const el of heroDots) {
       const r = el.getBoundingClientRect();
-      el.style.backgroundPosition = `${-(r.left % SPACING)}px ${-(r.top % SPACING)}px`;
+      const top = r.top + window.scrollY, left = r.left + window.scrollX;
+      el.style.backgroundPosition = `${-(((left % SPACING) + SPACING) % SPACING)}px ${-(((top % SPACING) + SPACING) % SPACING)}px`;
     }
   }
-  function queueAlign() { if (heroDots.length && !aligning) { aligning = true; requestAnimationFrame(alignHeroDots); } }
-  alignHeroDots();
-  window.addEventListener('scroll', queueAlign, { passive: true });
-  window.addEventListener('resize', queueAlign);
 
   resize();
-  window.addEventListener('resize', resize);
+  alignHeroDots();
+  window.addEventListener('resize', () => { resize(); alignHeroDots(); });
+  window.addEventListener('load', alignHeroDots);
+
+  // The browser scrolls the canvas with the page; move it along only once the spare rows run low.
+  let queued = false;
+  window.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const r = firstRow();
+      if (Math.abs(r - row0) >= PAD_ROWS / 2) { place(r); draw(); }
+      if (cx > -9999) { mx = cx + window.scrollX; my = cy + window.scrollY; start(); } // the pointer moves over the page
+    });
+  }, { passive: true });
 
   if (!reduced && finePointer) {
-    window.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; start(); }, { passive: true });
-    document.addEventListener('pointerleave', () => { mx = my = -9999; start(); });
-    window.addEventListener('blur', () => { mx = my = -9999; start(); });
+    window.addEventListener('pointermove', (e) => { cx = e.clientX; cy = e.clientY; mx = e.pageX; my = e.pageY; start(); }, { passive: true });
+    const away = () => { cx = cy = mx = my = -9999; start(); };
+    document.addEventListener('pointerleave', away);
+    window.addEventListener('blur', away);
   }
 </script>

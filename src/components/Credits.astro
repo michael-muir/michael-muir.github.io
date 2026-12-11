@@ -14,7 +14,8 @@ import { SITE } from '../site';
     <ul class="ring">
       {credits.map((c) => (
         <li class="face">
-          <img src={c.poster} alt={`${c.title} (${c.year})`} title={`${c.title} (${c.year})`} width="200" height="300" loading="lazy" draggable="false" />
+          <img src={c.poster} alt={`${c.title} (${c.year})`} title={`${c.title} (${c.year})${c.award ? `
+${c.award}` : ''}`} width="200" height="300" loading="lazy" draggable="false" />
           {SITE.awardStatuettes && c.award && <span class="award" role="img" aria-label={c.award} title={c.award} data-award></span>}
         </li>
       ))}

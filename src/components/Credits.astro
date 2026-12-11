@@ -141,12 +141,12 @@ import { SITE } from '../site';
      Positions (--x, --y, % of the statuette frame) and timing (--d delay) are set inline. */
   .sparkle {
     position: absolute; left: var(--x); top: var(--y);
-    width: calc(var(--w) * .24 * var(--s, 1)); aspect-ratio: 1;
+    width: calc(var(--w) * .48 * var(--s, 1)); /* spikes reach the edges; core kept small below */ aspect-ratio: 1;
     transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0;
     background:
-      radial-gradient(circle, #fff 0 7%, rgba(255,240,190,.75) 13%, transparent 32%),
-      linear-gradient(90deg, transparent 47%, rgba(255,248,220,.95) 50%, transparent 53%) center / 100% 60% no-repeat,
-      linear-gradient(0deg, transparent 47%, rgba(255,248,220,.95) 50%, transparent 53%) center / 60% 100% no-repeat;
+      radial-gradient(circle, #fff 0 3.5%, rgba(255,240,190,.75) 6.5%, transparent 16%),
+      linear-gradient(90deg, transparent 48.5%, rgba(255,248,220,.95) 50%, transparent 51.5%) center / 100% 60% no-repeat,
+      linear-gradient(0deg, transparent 48.5%, rgba(255,248,220,.95) 50%, transparent 51.5%) center / 60% 100% no-repeat;
     -webkit-mask: radial-gradient(circle, #000 25%, transparent 50%);
     mask: radial-gradient(circle, #000 25%, transparent 50%);
     mix-blend-mode: screen;

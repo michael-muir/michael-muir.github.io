@@ -4,3 +4,4 @@ dist/
 .env
 assets-src/statuette/frames/
 assets-src/statuette/still.png
+*.blend1

@@ -12,11 +12,13 @@ import { SITE } from '../site';
   {SITE.lensFlare && <div class="flare" aria-hidden="true"><span class="flare-glow"></span><i class="flare-star">{[0,22,45,68,90,112,135,158].map((a) => <b style={`--a:${a}deg`}></b>)}</i><i class="flare-blowfish"></i><i class="flare-hot"></i></div>}
   <div class="cyl" data-cyl>
     <ul class="ring">
-      {credits.map((c) => (
-        <li class="face">
-          <img src={c.poster} alt={`${c.title} (${c.year})`} title={`${c.title} (${c.year})${c.award ? `\n${c.award}` : ''}`} width="200" height="300" loading="lazy" draggable="false" />
-          {SITE.awardStatuettes && c.award && <span class="award" role="img" aria-label={c.award} title={c.award} data-award></span>}
-        </li>
+      {credits.map((c, i) => (
+        <>
+          <li class="face">
+            <img src={c.poster} alt={`${c.title} (${c.year})`} title={`${c.title} (${c.year})${c.award ? `\n${c.award}` : ''}`} width="200" height="300" loading="lazy" draggable="false" />
+          </li>
+          {SITE.awardStatuettes && c.award && <li class="award" role="img" aria-label={c.award} title={c.award} data-award={i}></li>}
+        </>
       ))}
     </ul>
   </div>
@@ -122,11 +124,12 @@ import { SITE } from '../site';
     left: calc(var(--w) / -2); top: calc(var(--h) / -2);
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
   }
-  /* Award statuette: a 48-frame turntable sprite standing at the poster's bottom-right corner.
-     The script picks the frame that matches how far the poster is turned. */
+  /* Award statuette: a 48-frame turntable sprite standing just in front of its poster's
+     bottom-right corner. It is its own item in the ring so the script can turn it to always
+     face the screen, and it shows the frame that matches how far the poster is turned. */
   .award {
-    position: absolute; right: calc(var(--w) * -.2); bottom: calc(var(--w) * -.16);
-    width: calc(var(--w) * .44); aspect-ratio: 144 / 240;
+    position: absolute; width: calc(var(--w) * .44); aspect-ratio: 144 / 240;
+    left: calc(var(--w) * -.22); top: calc(var(--w) * -.3667); /* centred on the ring origin; placed by the script */
     background: url(/media/awards/statuette-turntable.webp) 0 0 / 4800% 100% no-repeat;
     filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); pointer-events: none;
   }
@@ -137,7 +140,9 @@ import { SITE } from '../site';
   document.querySelectorAll<HTMLElement>('[data-cyl]').forEach((cyl) => {
     const ring = cyl.querySelector<HTMLElement>('.ring')!;
     const faces = [...cyl.querySelectorAll<HTMLElement>('.face')];
-    const awards = faces.map((f) => f.querySelector<HTMLElement>('[data-award]'));
+    const awards = faces.map((_, i) => cyl.querySelector<HTMLElement>(`[data-award="${i}"]`));
+    // statuette centre relative to its poster's centre, in poster widths (x right, y down, z toward viewer)
+    const AWARD_X = 0.48, AWARD_Y = 0.543, AWARD_Z = 0.14;
     const AWARD_FRAMES = 48;
     const n = faces.length;
     const step = 360 / n;
@@ -177,6 +182,13 @@ import { SITE } from '../site';
         f.style.zIndex = String(Math.round(c * 100) + 100);
         const aw = awards[i];
         if (aw) {
+          // sit in front of the poster's corner, then undo the ring's and poster's turn so it faces the screen
+          const pw = f.offsetWidth;
+          aw.style.transform = `rotateY(${i * step}deg) translateZ(${R}px) ` +
+            `translate3d(${pw * AWARD_X}px, ${pw * AWARD_Y}px, ${pw * AWARD_Z}px) rotateY(${-(i * step + angle)}deg)`;
+          aw.style.opacity = f.style.opacity;
+          aw.style.filter = `brightness(${light.toFixed(3)}) drop-shadow(0 6px 8px rgba(0,0,0,.6))`;
+          aw.style.zIndex = String(Math.round(c * 100) + 101);
           const k = ((Math.round(rel / (360 / AWARD_FRAMES)) % AWARD_FRAMES) + AWARD_FRAMES) % AWARD_FRAMES;
           aw.style.backgroundPositionX = `${(k / (AWARD_FRAMES - 1)) * 100}%`;
         }

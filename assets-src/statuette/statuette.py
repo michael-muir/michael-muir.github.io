@@ -23,7 +23,6 @@ def principled(name, color, metal, rough, coat=0.0):
     return m
 
 GOLD = principled("Gold", (1.0, 0.80, 0.16), 1.0, 0.16)
-PLAQUE = principled("PlaqueGold", (1.0, 0.85, 0.22), 1.0, 0.28)
 BLACK = principled("Base", (0.012, 0.012, 0.014), 0.0, 0.22, coat=1.0)
 
 root = bpy.data.objects.new("Turntable", None); sc.collection.objects.link(root)
@@ -77,15 +76,7 @@ for k in range(5):  # spoke dimples on the reel rim
     finish(bpy.context.object, BLACK)
 F = Z0 + 0.12
 
-# ---------- plaque on the front (-Y faces camera) ----------
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -0.575, 0.21))
-pl = bpy.context.object; pl.name = "Plaque"; pl.scale = (0.46, 0.03, 0.2)
-bv = pl.modifiers.new("b", 'BEVEL'); bv.width = 0.012; bv.segments = 3
-finish(pl, PLAQUE, smooth=False)
-for i, dz in enumerate((0.05, 0.0, -0.05)):  # engraved lines
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -0.592, 0.21 + dz))
-    ln = bpy.context.object; ln.scale = (0.30 if i != 1 else 0.36, 0.004, 0.012)
-    finish(ln, BLACK, smooth=False)
+# (no plaque on the base: it drew too much attention at small sizes)
 
 # ---------- stylized figure (revolved, slightly flattened front-to-back) ----------
 H = 1.9  # figure height above reel

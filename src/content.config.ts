@@ -5,7 +5,7 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    category: z.enum(['VFX', 'Real-Time', 'Generative AI', 'Design', 'Code']),
+    category: z.enum(['VFX', 'Real-Time', 'Generative AI', 'Design', 'Code', 'Product Management']),
     year: z.number(),
     role: z.string(),
     tools: z.array(z.string()).default([]),

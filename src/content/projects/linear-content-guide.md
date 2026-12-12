@@ -1,6 +1,6 @@
 ---
 title: Linear Content Creation Guide
-category: Real-Time
+category: Product Management
 year: 2022
 role: Author, Epic Games
 tools: [Unreal Engine 5, Sequencer, Live Link, OpenColorIO]

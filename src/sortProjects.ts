@@ -1,5 +1,5 @@
 // Category order used for the filter buttons and for grouping the work grid
-export const CATEGORY_ORDER = ['VFX', 'Real-Time', 'Generative AI', 'Design', 'Code'] as const;
+export const CATEGORY_ORDER = ['VFX', 'Real-Time', 'Generative AI', 'Design', 'Code', 'Product Management'] as const;
 
 type P = { data: { category: string; order: number; year: number } };
 export function sortProjects<T extends P>(list: T[]): T[] {
